@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>나노시티 주소록</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--ink:#1f2328;--sub:#6b6f76;--line:#e6e2d9;
+  --sk:#d9534f;--ep:#2f7d6d;--lt:#c88a12;--etc:#8a8f98;--accent:#1f2328;
+  --ok:#2f7d6d;--warn:#c25b2a;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#15171a;--card:#1e2125;--ink:#eceae5;--sub:#9a9ea6;--line:#2d3136;
+  --sk:#e2726e;--ep:#4fae9a;--lt:#e0a83a;--etc:#7d828b;--accent:#eceae5;--ok:#4fae9a;--warn:#e0824f;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 18px}
+h1{font-size:24px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;cursor:pointer;transition:transform .1s}
+.kpi:active{transform:scale(.97)}
+.kpi .l{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi.on{outline:2px solid var(--accent);outline-offset:-2px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.stack{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;margin:10px 0 4px}
+.stack span{display:block;height:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.meter .top{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.meter .num{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.lock{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.lock input{flex:1;min-width:0;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;padding:11px 14px;border-radius:12px;border:0;background:var(--accent);color:var(--bg);cursor:pointer;white-space:nowrap}
+button.ghost{background:transparent;color:var(--sub);border:1px solid var(--line)}
+.msg{font-size:13px;color:var(--warn);margin-top:6px;min-height:1em}
+.unlocked .lockbox{display:none}
+.unbadge{display:none}
+.unlocked .unbadge{display:flex}
+.tools{display:flex;gap:8px;margin:18px 0 10px;flex-wrap:wrap}
+.tools input{flex:1;min-width:140px;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;font-size:14px}
+.chip.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.group{margin-top:16px}
+.group h2{font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:8px;color:var(--sub);font-weight:600}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.item{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .n{font-weight:600}
+.addr{font-variant-numeric:tabular-nums;font-weight:600}
+.code{font-variant-numeric:tabular-nums;font-size:13px;padding:3px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);min-width:64px;text-align:center}
+.locked{color:var(--sub);font-size:13px;letter-spacing:.1em}
+.miss{color:var(--warn);font-size:12px;font-weight:600}
+.empty{padding:24px;text-align:center;color:var(--sub)}
+footer{margin-top:24px;font-size:12px;color:var(--sub);text-align:center}
+@media (max-width:420px){.kpi .v{font-size:20px}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div><h1>나노시티 주소록</h1><div class="sub" id="totalSub"></div></div>
+    <div class="unbadge" style="gap:6px;align-items:center"><span class="sub">🔓 열람 중</span><button class="ghost" id="relock">잠그기</button></div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="sub">아파트별 비율</div>
+    <div class="stack" id="stack"></div>
+    <div class="sub" id="legend" style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px"></div>
+  </div>
+
+  <div class="row2">
+    <div class="card meter"><div class="top"><span>동·호수 입력</span><span class="num" id="mA"></span></div><div class="bar"><i id="bA"></i></div></div>
+    <div class="card meter"><div class="top"><span>공동현관 입력</span><span class="num" id="mC"></span></div><div class="bar"><i id="bC"></i></div></div>
+  </div>
+
+  <div class="card lockbox">
+    <div style="font-weight:600;margin-bottom:8px">🔒 동·호수와 공동현관 비밀번호는 잠겨 있어요</div>
+    <form class="lock" id="lockForm" autocomplete="off">
+      <input id="pw" type="password" placeholder="열람 암호" autocomplete="current-password">
+      <button type="submit" id="go">열기</button>
+    </form>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="이름 검색">
+  </div>
+  <div class="tools" id="chips" style="margin-top:0"></div>
+
+  <div id="groups"></div>
+  <footer>열람 암호는 이 기기에 저장되지 않아요. 새로고침하면 다시 잠겨요.</footer>
+</div>
+
+<script>
+const PUB = [{"n": "이나", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "지한", "a": "SK", "ha": false, "hp": true, "hc": false}, {"n": "서안서이", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "지유", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "이연", "a": "SK", "ha": true, "hp": true, "hc": false}, {"n": "서연", "a": "SK", "ha": true, "hp": true, "hc": false}, {"n": "박서윤", "a": "SK", "ha": true, "hp": true, "hc": false}, {"n": "산하", "a": "SK", "ha": true, "hp": true, "hc": false}, {"n": "정훈", "a": "SK", "ha": true, "hp": true, "hc": false}, {"n": "리안🎀", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "리안🌶️", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "이태이", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "채이", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "리호", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "새봄", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "선우", "a": "SK", "ha": false, "hp": false, "hc": false}, {"n": "수아", "a": "SK", "ha": false, "hp": false, "hc": false}, {"n": "윤우", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "인우", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "정시아", "a": "SK", "ha": false, "hp": false, "hc": false}, {"n": "지율", "a": "SK", "ha": true, "hp": true, "hc": true}, {"n": "은채", "a": "", "ha": false, "hp": false, "hc": false}, {"n": "태민", "a": "이편한", "ha": true, "hp": true, "hc": true}, {"n": "수하", "a": "이편한", "ha": true, "hp": true, "hc": true}, {"n": "이현", "a": "이편한", "ha": true, "hp": true, "hc": true}, {"n": "하리", "a": "이편한", "ha": true, "hp": true, "hc": true}, {"n": "강이현", "a": "이편한", "ha": true, "hp": true, "hc": true}, {"n": "리윤", "a": "이편한", "ha": true, "hp": true, "hc": false}, {"n": "서윤", "a": "이편한", "ha": true, "hp": true, "hc": true}, {"n": "이수", "a": "이편한", "ha": true, "hp": true, "hc": true}, {"n": "희나", "a": "이편한", "ha": true, "hp": true, "hc": true}, {"n": "김유건", "a": "이편한", "ha": true, "hp": true, "hc": false}, {"n": "시호", "a": "이편한", "ha": true, "hp": true, "hc": true}, {"n": "우진", "a": "이편한", "ha": true, "hp": true, "hc": true}, {"n": "민찬", "a": "이편한", "ha": true, "hp": true, "hc": false}, {"n": "다하", "a": "롯데", "ha": true, "hp": true, "hc": true}, {"n": "건율", "a": "롯데", "ha": false, "hp": false, "hc": false}, {"n": "다원", "a": "롯데", "ha": false, "hp": false, "hc": false}, {"n": "도호리호", "a": "롯데", "ha": true, "hp": true, "hc": true}, {"n": "시아", "a": "롯데", "ha": false, "hp": false, "hc": false}, {"n": "준서", "a": "롯데", "ha": true, "hp": true, "hc": false}, {"n": "하율", "a": "롯데", "ha": true, "hp": true, "hc": true}];
+const ENC = {"s": "jTJ3Wqhx/lNGFRYXSFjGww==", "i": "bwvttvYZ6sjWX2ju", "c": "XqijnyI211ApBAexHCZskQiKmC6eXyvnlWHCArQiIlf/jDcHxb4TtPQWA9tmGc1h75AGlfHfS7BRug5lp+2fdKpp8WeozRqJWFzP3tFKnK2QIbB+j/9bczSVgTHdec/0xRFtApSaB/TYUettGLg+hMYENlfn5MdtyPqhEXb8kROV/F4Oa0A8yort+vr57asAMTybai55f3eo4Hfow+NV7XMQaohHo6+z3ypBBvnAN6nyte+Pb8nsWLIjCR/jccaWU+h1gl+EjXqG167+d34v8FbHYTQY0tIH5Zd99tdf+TcECVQbZ9YLDm/Khsuvl68eNYqyr4lac3fhQ1s6fslImhG+QDbZfssSYc1EpZ6mPjuCcUguyfFb6DvKA9WBPhhQIEbsOP/Xhg28tzoxp0xdLLM42WDtyBF7FVWdBljrQpK7fmibHAhDH2OQWaNbFKIV8aUS06H1pRX6wd2OzlUQLbdaab8lwh6N0MzkPDNtoQGNbK1LleEZ9y3jZT0sUy2LxgIF9pC1sNs2jH5qap9v4Tieh1zZEi3h0m0nLBRbiipCmTa6N3PxzyXXyvADkjZvZPaZmCgnaqpuASVpgevimbg4rmvmF18kwrF34TxcIa92Q1QKUZLFv3aNOY/yPVVjY9XjQ2Lv9ViHNnV1GvQ+l5XQU8nc2ldBDaiUEFogw7BRMJy3MDqKAaFwlLMpQkAUqxAGOK1sccAOziWIPCwTbQfyLrW/hkG2d5U7mfZIku5uWqrZ7BP7UoTLij4d1J7Au+tNHJzYJN9aYoBZ7y4lbP3aGZ37g70r5yeGF3G9aw9Cy/urdbPmKGMC5P9Kr91EOBYfijYmYsI1/Y4xyDAoRQMBDcoD7JAVrjn/eQqQROV7RWQueeklYpMcvVDNheqbc2r/fBgPivYWY7HPQaFGimBuV+hz832PsNgLm958OYaIdfLYAlvf5qQgmizH28OC5DEXqwQkJpsPfzfw3dsuWmDqYwQaO2WWqi7QSMsl3dek8z+t0WZNVTXXMJJtxOVuosIEo24I9C4664Mp1D8ZAVuKm0ummzZs678el+umGcEV9IYaEq53/7ggaOeiJOsCJz+xn7JssoFnsZRp0G0xnWPp7SEnZR+rJyPSfoVUhFgzKKOaJiILw0JPqitwkQ2czhlrdQH4TmHwER3HbeRE7d56dsQOJn0GawejHD9v3D0t3j55zasX+y3OtTRcyhc2R1wWUNaPc+An0OFcWgJ/qMAxEYd1BAyUjMHkvY2LitWbpZ4DAobJRJY7Jmp6360lc+2af3nkougD/G/j+gTX5+PwX3fav+bunv8LWK7X3FrORgrOntKLLjFSUh0ZBr//CHL1OygbQoSrQ/G7BEd7KAcpY+s/dKaH/vlN3kdemm07bu9DVT84KuaBjuEXYT2BZ+y7AX1u6jnRMT1CJ9vDwX8vKAuuP1N7XCYwTtkfFlzPiLQHuioEekLdneFd1ykHBow1yq3+HqPG6vPRouIgBmVQdSRyTULUPuTdEKZULnl2mHXvQKpBktJC1qoxg0dbTesHZT8HBQmpKLO53pMJPIcg42SAdNWHH/DZvSW+eSifFCRqtlfRuZEFBUKJRkq5IDvgtxkKYAZz/XdbTco/kSA=", "n": 600000};
+const APTS = [
+  {k:"SK", c:"var(--sk)"},{k:"이편한", c:"var(--ep)"},{k:"롯데", c:"var(--lt)"},{k:"", label:"미지정", c:"var(--etc)"}
+];
+const label = a => a.label || a.k;
+let SEC = null, filter = "전체", query = "";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+function summary(){
+  const n = PUB.length;
+  $("totalSub").textContent = `전체 ${n}명`;
+  const k = [{k:"전체",v:n,c:"var(--accent)"}].concat(APTS.filter(a=>a.k).map(a=>({k:a.k,v:PUB.filter(p=>p.a===a.k).length,c:a.c})));
+  $("kpis").innerHTML = k.map(x=>`<div class="kpi ${filter===x.k?"on":""}" data-f="${esc(x.k)}"><div class="l"><span class="dot" style="background:${x.c}"></span>${esc(x.k)}</div><div class="v">${x.v}</div></div>`).join("");
+  $("kpis").querySelectorAll(".kpi").forEach(el=>el.onclick=()=>{filter=el.dataset.f;render()});
+  $("stack").innerHTML = APTS.map(a=>{const v=PUB.filter(p=>p.a===a.k).length;return v?`<span style="flex:${v};background:${a.c}"></span>`:""}).join("");
+  $("legend").innerHTML = APTS.map(a=>{const v=PUB.filter(p=>p.a===a.k).length;return v?`<span><span class="dot" style="background:${a.c}"></span> ${esc(label(a))} ${v} (${Math.round(v/n*100)}%)</span>`:""}).join("");
+  const ha = PUB.filter(p=>p.ha).length, hc = PUB.filter(p=>p.hc).length;
+  $("mA").textContent = `${ha}/${n}`; $("bA").style.width = (ha/n*100)+"%";
+  $("mC").textContent = `${hc}/${n}`; $("bC").style.width = (hc/n*100)+"%";
+}
+
+function chips(){
+  const list = ["전체","SK","이편한","롯데","정보 빠짐"];
+  $("chips").innerHTML = list.map(c=>`<button class="chip ${filter===c?"on":""}" data-f="${c}">${c}</button>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(el=>el.onclick=()=>{filter=el.dataset.f;render()});
+}
+
+function addrKey(d){ const m=/^(\d+)-(\d*)/.exec(d||""); return m?[+m[1], +(m[2]||0)]:[9999,0]; }
+
+function render(){
+  summary(); chips();
+  const items = PUB.map((p,i)=>({...p,i,s:SEC?SEC[i]:null}))
+    .filter(p=>!query || p.n.includes(query))
+    .filter(p=>filter==="전체" || (filter==="정보 빠짐" ? (!p.ha||!p.hc) : p.a===filter));
+  const groups = APTS.map(a=>({a, rows:items.filter(p=>p.a===a.k)})).filter(g=>g.rows.length);
+  if(!groups.length){ $("groups").innerHTML = `<div class="list"><div class="empty">결과가 없어요</div></div>`; return; }
+  $("groups").innerHTML = groups.map(g=>{
+    const rows = SEC ? g.rows.slice().sort((x,y)=>{const a=addrKey(x.s.d),b=addrKey(y.s.d);return a[0]-b[0]||a[1]-b[1]}) : g.rows;
+    return `<div class="group"><h2><span class="dot" style="background:${g.a.c}"></span>${esc(label(g.a))} · ${g.rows.length}명</h2><div class="list">${
+      rows.map(p=>{
+        let addr, code;
+        if(SEC){
+          addr = p.s.d ? `<span class="addr">${esc(p.s.d)}${p.ha?"":" <span class='miss'>호수 없음</span>"}</span>` : `<span class="miss">주소 없음</span>`;
+          code = p.s.c ? `<span class="code">🔑 ${esc(p.s.c)}</span>` : `<span class="code miss">비번 없음</span>`;
+        } else {
+          addr = p.hp ? `<span class="locked">●●●-●●●</span>` : `<span class="miss">주소 없음</span>`;
+          code = p.hc ? `<span class="code locked">🔒</span>` : `<span class="code miss">비번 없음</span>`;
+        }
+        return `<div class="item"><span class="n">${esc(p.n)}</span>${addr}${code}</div>`;
+      }).join("")
+    }</div></div>`;
+  }).join("");
+}
+
+const b64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+async function unlock(pw){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(ENC.s), iterations:ENC.n, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(ENC.i)}, key, b64(ENC.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+$("lockForm").onsubmit = async e=>{
+  e.preventDefault();
+  const pw = $("pw").value.trim(); if(!pw) return;
+  $("go").disabled = true; $("go").textContent = "확인 중…"; $("msg").textContent = "";
+  try{
+    SEC = await unlock(pw);
+    $("pw").value = ""; $("app").classList.add("unlocked"); render();
+  }catch(err){
+    $("msg").textContent = (window.crypto && crypto.subtle) ? "암호가 맞지 않아요." : "이 브라우저에서는 열 수 없어요(https 주소로 열어주세요).";
+  }
+  $("go").disabled = false; $("go").textContent = "열기";
+};
+$("relock").onclick = ()=>{ SEC = null; $("app").classList.remove("unlocked"); render(); };
+$("q").oninput = e=>{ query = e.target.value.trim(); render(); };
+render();
+</script>
+</body>
+</html>
